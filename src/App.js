@@ -1,17 +1,16 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import NavBar from "./Components/NavBar";
-import Doubt from "./Pages/Doubt";
-import OtherSections from "./Pages/OtherSections";
 import Home from "./Pages/Home";
 import Login from "./Pages/Login";
 import Signup from "./Pages/SignUp";
 import YourPosts from "./Pages/YourPosts";
 import Profile from "./Pages/Profile";
-// import Wishlist from "./pages/Wishlist";
-// import Terms from "./pages/Terms";
-// import Privacy from "./pages/Privacy";
+import Community from "./Pages/Community";
+import MyPosts from "./Pages/MyPosts";
+
+
 
 function App() {
   return (
@@ -22,27 +21,40 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+
         <Route path="/YourPosts" element={<YourPosts />} />
         <Route path="/profile" element={<Profile />} />
-        {/* <Route path="/wishlist" element={<Wishlist />} /> */}
-        {/* <Route path="/terms" element={<Terms />} /> */}
-        {/* <Route path="/privacy" element={<Privacy />} /> */}
-        <Route path="/ask-doubt" element={<Doubt />} />
+
+        {/* Unified Community Page */}
+        <Route path="/community" element={<Community />} />
+
+        {/* Redirect old routes to Community with category filters */}
+        <Route
+          path="/ask-doubt"
+          element={<Navigate to="/community?category=Doubts" replace />}
+        />
 
         <Route
           path="/prayer-requests"
-          element={<OtherSections type="/prayer-requests" />}
+          element={
+            <Navigate to="/community?category=Prayer%20Requests" replace />
+          }
         />
 
         <Route
           path="/topics"
-          element={<OtherSections type="/topics" />}
+          element={<Navigate to="/community" replace />}
         />
 
         <Route
           path="/testimonies"
-          element={<OtherSections type="/testimonies" />}
+          element={
+            <Navigate to="/community?category=Testimonies" replace />
+          }
         />
+
+
+        <Route path="/my-posts" element={<MyPosts />} />
       </Routes>
     </BrowserRouter>
   );

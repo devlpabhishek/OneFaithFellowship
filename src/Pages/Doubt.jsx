@@ -1,193 +1,372 @@
 
-import { useState } from "react";
-import SectionLayout from "../Components/SectionLayout";
+// import { useState, useEffect } from "react";
+// import { useNavigate } from "react-router-dom";
+// import SectionLayout from "../Components/SectionLayout";
+// import { supabase } from "../lib/supabaseClient";
 
-function Doubt() {
-    const [question, setQuestion] = useState("");
-    const [category, setCategory] = useState("Faith & Christianity");
-    const [submitted, setSubmitted] = useState(false);
+// function Doubt() {
+//     const navigate = useNavigate();
 
-    const questions = [
-        {
-            title: "How can I strengthen my faith during difficult times?",
-            category: "Faith",
-            answers: 5
-        },
-        {
-            title: "What does the Bible teach us about forgiveness?",
-            category: "Bible Study",
-            answers: 3
-        },
-        {
-            title: "How should we understand God's plan for our lives?",
-            category: "Christian Living",
-            answers: 7
-        }
-    ];
+//     const [question, setQuestion] = useState("");
+//     const [category, setCategory] = useState("Faith & Christianity");
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+//     const [questions, setQuestions] = useState([]);
+//     const [loading, setLoading] = useState(true);
+//     const [submitting, setSubmitting] = useState(false);
 
-        if (!question.trim()) return;
+//     const [message, setMessage] = useState("");
+//     const [error, setError] = useState("");
+//     const [showLoginPopup, setShowLoginPopup] = useState(false);
 
-        setSubmitted(true);
-        setQuestion("");
-    };
+//     // Fetch all community questions from Supabase
+//     const fetchQuestions = async () => {
+//         setLoading(true);
+//         setError("");
 
-    return (
-        <SectionLayout>
+//         const { data, error } = await supabase
+//             .from("doubts")
+//             .select("id, question, category, created_at")
+//             .order("created_at", { ascending: false });
 
-            <div className="space-y-6">
+//         if (error) {
+//             console.error("Fetch doubts error:", error);
+//             setError("Unable to load community questions.");
+//         } else {
+//             setQuestions(data || []);
+//         }
 
-                {/* Header */}
-                <div>
-                    <p className="text-sm font-semibold text-[#987A3F] mb-2">
-                        ONE FAITH FELLOWSHIP / COMMUNITY
-                    </p>
+//         setLoading(false);
+//     };
 
-                    <h1 className="text-3xl sm:text-4xl font-bold text-[#3D3529]">
-                        Ask a Doubt
-                    </h1>
+//     useEffect(() => {
+//         fetchQuestions();
+//     }, []);
 
-                    <p className="text-[#8A806E] mt-2 text-sm sm:text-base">
-                        Have a question about faith, the Bible or Christian
-                        living? Share it with the fellowship.
-                    </p>
-                </div>
+//     // Submit question
+//    // Submit question
+// const handleSubmit = async (e) => {
+//     e.preventDefault();
 
-                {/* Question Form */}
-                <div className="bg-white border border-[#E9DFC9] rounded-2xl p-5 sm:p-7 shadow-sm">
+//     const questionText = question.trim();
 
-                    <h2 className="text-xl font-bold text-[#3D3529] mb-2">
-                        What's on your mind?
-                    </h2>
+//     if (!questionText) {
+//         setError("Please enter your question.");
+//         return;
+//     }
 
-                    <p className="text-sm text-[#8A806E] mb-5">
-                        There is no question too small when it comes to
-                        understanding God's Word.
-                    </p>
+//     if (submitting) return;
 
-                    {submitted && (
-                        <div className="mb-4 p-3 rounded-lg bg-[#F4EDDF] text-[#6E5831] text-sm">
-                            Your question has been submitted in this demo.
-                            Connect a backend to publish it to the community.
-                        </div>
-                    )}
+//     setSubmitting(true);
+//     setMessage("");
+//     setError("");
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
+//     try {
+//         // Check logged-in user
+//         const {
+//             data: { user },
+//             error: authError
+//         } = await supabase.auth.getUser();
 
-                        <div>
-                            <label className="block text-sm font-semibold text-[#3D3529] mb-2">
-                                Select a category
-                            </label>
+//         if (authError) throw authError;
 
-                            <select
-                                value={category}
-                                onChange={(e) => setCategory(e.target.value)}
-                                className="w-full border border-[#E9DFC9] rounded-xl p-3 bg-[#FFFDFA] text-[#3D3529] focus:outline-none focus:border-[#987A3F]"
-                            >
-                                <option>Faith & Christianity</option>
-                                <option>Bible Study</option>
-                                <option>Christian Living</option>
-                                <option>Prayer & Worship</option>
-                                <option>Relationships & Family</option>
-                                <option>Other</option>
-                            </select>
-                        </div>
+//         // Show login popup if user is not logged in
+//         if (!user) {
+//             setShowLoginPopup(true);
+//             return;
+//         }
 
-                        <div>
-                            <label className="block text-sm font-semibold text-[#3D3529] mb-2">
-                                Write your question
-                            </label>
+//         // Explicit payload for Supabase
+//         const doubtPayload = {
+//             user_id: user.id,
+//             question: questionText,
+//             category: category
+//         };
 
-                            <textarea
-                                value={question}
-                                onChange={(e) => {
-                                    setQuestion(e.target.value);
-                                    setSubmitted(false);
-                                }}
-                                rows="5"
-                                maxLength={1000}
-                                placeholder="Share your question here..."
-                                className="w-full border border-[#E9DFC9] rounded-xl p-4 bg-[#FFFDFA] text-[#3D3529] placeholder:text-[#B2A894] focus:outline-none focus:border-[#987A3F] resize-none"
-                                required
-                            />
+//         // Debug: Verify data before insertion
+//         console.log("Doubt payload:", doubtPayload);
 
-                            <p className="text-right text-xs text-[#A49A88] mt-1">
-                                {question.length}/1000 characters
-                            </p>
-                        </div>
+//         // Insert question into Supabase
+//         const { data, error: insertError } = await supabase
+//             .from("doubts")
+//             .insert(doubtPayload)
+//             .select("id, question, category, created_at")
+//             .single();
 
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+//         if (insertError) {
+//             console.error("Supabase insertion error:", insertError);
+//             throw insertError;
+//         }
 
-                            <p className="text-xs text-[#8A806E]">
-                                Ask respectfully. Let's grow together.
-                            </p>
+//         console.log("Inserted doubt:", data);
 
-                            <button
-                                type="submit"
-                                disabled={!question.trim()}
-                                className="px-6 py-3 rounded-xl bg-[#987A3F] text-white font-semibold hover:bg-[#80652F] transition disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                Submit Question →
-                            </button>
+//         setMessage("Your question has been submitted successfully!");
+//         setQuestion("");
+//         setCategory("Faith & Christianity");
 
-                        </div>
+//         // Refresh community questions
+//         await fetchQuestions();
 
-                    </form>
-                </div>
+//     } catch (err) {
+//         console.error("Submit doubt error:", err);
 
-                {/* Recent Questions */}
-                <div>
+//         setError(
+//             err.message || "Something went wrong. Please try again."
+//         );
+//     } finally {
+//         setSubmitting(false);
+//     }
+// };
 
-                    <div className="flex items-center justify-between mb-4">
-                        <div>
-                            <h2 className="text-xl font-bold text-[#3D3529]">
-                                Community Questions
-                            </h2>
-                            <p className="text-sm text-[#8A806E] mt-1">
-                                Learn and grow through shared understanding.
-                            </p>
-                        </div>
-                    </div>
+//     return (
+//         <SectionLayout>
 
-                    <div className="space-y-3">
+//             <div className="space-y-6">
 
-                        {questions.map((item, index) => (
-                            <div
-                                key={index}
-                                className="bg-white border border-[#E9DFC9] rounded-xl p-5 hover:shadow-sm transition"
-                            >
-                                <span className="inline-block text-xs font-semibold text-[#987A3F] bg-[#F4EDDF] px-3 py-1 rounded-full mb-3">
-                                    {item.category}
-                                </span>
+//                 {/* Header */}
+//                 <div>
+//                     <p className="text-sm font-semibold text-[#987A3F] mb-2">
+//                         ONE FAITH FELLOWSHIP / COMMUNITY
+//                     </p>
 
-                                <h3 className="text-base sm:text-lg font-semibold text-[#3D3529]">
-                                    {item.title}
-                                </h3>
+//                     <h1 className="text-3xl sm:text-4xl font-bold text-[#3D3529]">
+//                         Ask a Doubt
+//                     </h1>
 
-                                <div className="mt-4 flex items-center justify-between">
-                                    <p className="text-xs text-[#8A806E]">
-                                        {item.answers} community responses
-                                    </p>
+//                     <p className="text-[#8A806E] mt-2 text-sm sm:text-base">
+//                         Have a question about faith, the Bible or Christian
+//                         living? Share it with the fellowship.
+//                     </p>
+//                 </div>
 
-                                    <button
-                                        type="button"
-                                        className="text-sm font-semibold text-[#987A3F] hover:underline"
-                                    >
-                                        View Discussion →
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
+//                 {/* Question Form */}
+//                 <div className="bg-white border border-[#E9DFC9] rounded-2xl p-5 sm:p-7 shadow-sm">
 
-                    </div>
-                </div>
+//                     <h2 className="text-xl font-bold text-[#3D3529] mb-2">
+//                         What's on your mind?
+//                     </h2>
 
-            </div>
+//                     <p className="text-sm text-[#8A806E] mb-5">
+//                         There is no question too small when it comes to
+//                         understanding God's Word.
+//                     </p>
 
-        </SectionLayout>
-    );
-}
+//                     {/* Success Message */}
+//                     {message && (
+//                         <div className="mb-4 p-3 rounded-lg bg-green-50 text-green-700 text-sm">
+//                             {message}
+//                         </div>
+//                     )}
 
-export default Doubt;
+//                     {/* Error Message */}
+//                     {error && (
+//                         <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
+//                             {error}
+//                         </div>
+//                     )}
+
+//                     <form onSubmit={handleSubmit} className="space-y-4">
+
+//                         {/* Category */}
+//                         <div>
+//                             <label className="block text-sm font-semibold text-[#3D3529] mb-2">
+//                                 Select a category
+//                             </label>
+
+//                             <select
+//                                 value={category}
+//                                 onChange={(e) => setCategory(e.target.value)}
+//                                 className="w-full border border-[#E9DFC9] rounded-xl p-3 bg-[#FFFDFA] text-[#3D3529] focus:outline-none focus:border-[#987A3F]"
+//                             >
+//                                 <option>Faith & Christianity</option>
+//                                 <option>Bible Study</option>
+//                                 <option>Christian Living</option>
+//                                 <option>Prayer & Worship</option>
+//                                 <option>Relationships & Family</option>
+//                                 <option>Other</option>
+//                             </select>
+//                         </div>
+
+//                         {/* Question */}
+//                         <div>
+//                             <label className="block text-sm font-semibold text-[#3D3529] mb-2">
+//                                 Write your question
+//                             </label>
+
+//                             <textarea
+//                                 value={question}
+//                                 onChange={(e) => {
+//                                     setQuestion(e.target.value);
+//                                     setMessage("");
+//                                     setError("");
+//                                 }}
+//                                 rows="5"
+//                                 maxLength={1000}
+//                                 placeholder="Share your question here..."
+//                                 className="w-full border border-[#E9DFC9] rounded-xl p-4 bg-[#FFFDFA] text-[#3D3529] placeholder:text-[#B2A894] focus:outline-none focus:border-[#987A3F] resize-none"
+//                                 required
+//                             />
+
+//                             <p className="text-right text-xs text-[#A49A88] mt-1">
+//                                 {question.length}/1000 characters
+//                             </p>
+//                         </div>
+
+//                         {/* Submit */}
+//                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+
+//                             <p className="text-xs text-[#8A806E]">
+//                                 Ask respectfully. Let's grow together.
+//                             </p>
+
+//                             <button
+//                                 type="submit"
+//                                 disabled={!question.trim() || submitting}
+//                                 className="px-6 py-3 rounded-xl bg-[#987A3F] text-white font-semibold hover:bg-[#80652F] transition disabled:opacity-50 disabled:cursor-not-allowed"
+//                             >
+//                                 {submitting
+//                                     ? "Submitting..."
+//                                     : "Submit Question →"}
+//                             </button>
+
+//                         </div>
+
+//                     </form>
+//                 </div>
+
+//                 {/* Community Questions */}
+//                 <div>
+
+//                     <div className="mb-4">
+//                         <h2 className="text-xl font-bold text-[#3D3529]">
+//                             Community Questions
+//                         </h2>
+
+//                         <p className="text-sm text-[#8A806E] mt-1">
+//                             Learn and grow through shared understanding.
+//                         </p>
+//                     </div>
+
+//                     {loading ? (
+//                         <p className="text-sm text-[#8A806E] py-5">
+//                             Loading community questions...
+//                         </p>
+//                     ) : questions.length === 0 ? (
+//                         <div className="bg-white border border-[#E9DFC9] rounded-xl p-6 text-center">
+//                             <p className="text-[#6E5831] font-semibold">
+//                                 No questions yet.
+//                             </p>
+
+//                             <p className="text-sm text-[#8A806E] mt-1">
+//                                 Be the first to share a question!
+//                             </p>
+//                         </div>
+//                     ) : (
+//                         <div className="space-y-3">
+
+//                             {questions.map((item) => (
+//                                 <div
+//                                     key={item.id}
+//                                     className="bg-white border border-[#E9DFC9] rounded-xl p-5 hover:shadow-sm transition"
+//                                 >
+//                                     <span className="inline-block text-xs font-semibold text-[#987A3F] bg-[#F4EDDF] px-3 py-1 rounded-full mb-3">
+//                                         {item.category}
+//                                     </span>
+
+//                                     <h3 className="text-base sm:text-lg font-semibold text-[#3D3529]">
+//                                         {item.question}
+//                                     </h3>
+
+//                                     <p className="text-xs text-[#8A806E] mt-4">
+//                                         Asked on{" "}
+//                                         {new Date(
+//                                             item.created_at
+//                                         ).toLocaleDateString()}
+//                                     </p>
+//                                 </div>
+//                             ))}
+
+//                         </div>
+//                     )}
+
+//                 </div>
+
+//             </div>
+
+//             {/* Login Required Popup */}
+//             {showLoginPopup && (
+//                 <div
+//                     className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+//                     onClick={() => setShowLoginPopup(false)}
+//                 >
+
+//                     <div
+//                         className="relative w-full max-w-md bg-[#FFFDFA] rounded-2xl p-7 shadow-2xl text-center"
+//                         onClick={(e) => e.stopPropagation()}
+//                     >
+
+//                         {/* Close Button */}
+//                         <button
+//                             type="button"
+//                             onClick={() => setShowLoginPopup(false)}
+//                             className="absolute top-4 right-4 text-[#8A806E] hover:text-[#3D3529] text-xl"
+//                             aria-label="Close popup"
+//                         >
+//                             ✕
+//                         </button>
+
+//                         <div className="text-4xl mb-4">
+//                             🙏
+//                         </div>
+
+//                         <h2 className="text-2xl font-bold text-[#3D3529] mb-3">
+//                             Join the Conversation
+//                         </h2>
+
+//                         <p className="text-sm text-[#8A806E] leading-relaxed mb-6">
+//                             Please log in first to ask a doubt or share your
+//                             question with the One Faith Fellowship community.
+//                         </p>
+
+//                         <div className="space-y-3">
+
+//                             {/* Login */}
+//                             <button
+//                                 type="button"
+//                                 onClick={() =>
+//                                     navigate("/login", {
+//                                         state: { from: "/ask-doubt" }
+//                                     })
+//                                 }
+//                                 className="w-full py-3 rounded-xl bg-[#987A3F] text-white font-semibold hover:bg-[#80652F] transition"
+//                             >
+//                                 Log In
+//                             </button>
+
+//                             {/* Signup */}
+//                             <button
+//                                 type="button"
+//                                 onClick={() =>
+//                                     navigate("/signup", {
+//                                         state: { from: "/ask-doubt" }
+//                                     })
+//                                 }
+//                                 className="w-full py-3 rounded-xl border border-[#987A3F] text-[#987A3F] font-semibold hover:bg-[#F4EDDF] transition"
+//                             >
+//                                 Create an Account
+//                             </button>
+
+//                         </div>
+
+//                         <p className="text-xs text-[#A49A88] mt-5">
+//                             Growing together in faith, love and prayer.
+//                         </p>
+
+//                     </div>
+//                 </div>
+//             )}
+
+//         </SectionLayout>
+//     );
+// }
+
+// export default Doubt;

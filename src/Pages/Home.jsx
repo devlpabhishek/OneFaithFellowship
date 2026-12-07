@@ -1,12 +1,60 @@
 
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabaseClient";
 
 function Home() {
+  const navigate = useNavigate();
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const checkSession = async () => {
+      const {
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
+
+      if (!mounted) return;
+
+      if (error) {
+        console.error("Session check error:", error);
+      }
+
+      if (session) {
+        navigate("/community", { replace: true });
+      } else {
+        setCheckingAuth(false);
+      }
+    };
+
+    checkSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+
+      if (session) {
+        navigate("/community", { replace: true });
+      } else {
+        setCheckingAuth(false);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [navigate]);
+
   const quickActions = [
     {
       icon: "💬",
       title: "Ask a Doubt",
-      description: "Have questions about faith or the Bible? Ask the community.",
+      description:
+        "Have questions about faith or the Bible? Ask the community.",
       link: "/ask-doubt",
       button: "Ask a Question",
     },
@@ -20,20 +68,34 @@ function Home() {
     {
       icon: "📖",
       title: "Explore Bible Topics",
-      description: "Discover discussions about scripture, faith and Christian living.",
+      description:
+        "Discover discussions about scripture, faith and Christian living.",
       link: "/topics",
       button: "Explore Topics",
     },
     {
       icon: "🕊️",
       title: "Share Your Testimony",
-      description: "Share how God has worked in your life and encourage others.",
+      description:
+        "Share how God has worked in your life and encourage others.",
       link: "/testimonies",
       button: "Share Story",
     },
   ];
 
-
+  // Show loading while checking authentication
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FFFDFA]">
+        <div className="text-center">
+          <div className="text-4xl mb-4">🙏</div>
+          <p className="text-[#987A3F] font-semibold">
+            Loading One Faith Fellowship...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FFFDFA] text-[#3D3529]">
