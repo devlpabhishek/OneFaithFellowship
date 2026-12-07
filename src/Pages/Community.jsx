@@ -38,7 +38,7 @@ const postTypes = [
 ];
 
 // Column that stores the author's user id
-const USER_COLUMN = "user_id";
+// const USER_COLUMN = "user_id";
 const MAX_LENGTH = 2000;
 
 // Page styles (plain CSS, scoped with the "cm-" prefix)
@@ -344,7 +344,7 @@ function Community() {
     const [feed, setFeed] = useState([]);
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState(null);
-    const [error, setError] = useState("");
+    const [error] = useState("");
 
     // "Post something" modal state
     const [postOpen, setPostOpen] = useState(false);
